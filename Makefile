@@ -1,8 +1,9 @@
 # Reproduce everything from seeds. CPU-only, no root. See README.md for runtimes.
 # WIKI_ZIP must point to the collusion.wiki export zip (verified against its SHA256SUMS).
 PY ?= python3
-WIKI_ZIP ?= data/raw/collusion_wiki_export.zip
-SENS = m_H=20 m_H=180 s_H=1.0 s_H=2.0 m_op=15 m_op=240 \
+WIKI_ZIP ?= data/raw/full-wiki-logs.zip
+WIKI_URL = https://collusion.wiki/explorer/download/full-wiki-logs.zip
+SENS = mach_med=4 m_H=20 m_H=180 s_H=1.0 s_H=2.0 m_op=15 m_op=240 \
        m_H=20,s_H=1.0 m_H=20,s_H=2.0 m_H=180,s_H=1.0 m_H=180,s_H=2.0
 export PYTHONWARNINGS=ignore
 
@@ -11,7 +12,9 @@ export PYTHONWARNINGS=ignore
 all: wiki sim sensitivity dataset figures hypotheses check
 
 wiki: data/calibration.pkl
-data/calibration.pkl:
+$(WIKI_ZIP):
+	mkdir -p data/raw && curl -sSL -o $(WIKI_ZIP) $(WIKI_URL)
+data/calibration.pkl: $(WIKI_ZIP)
 	$(PY) -I scripts/wiki_calibrate.py $(WIKI_ZIP)
 
 sim: data/calibration.pkl

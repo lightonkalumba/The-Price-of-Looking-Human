@@ -40,8 +40,9 @@ def sha256(p):
 
 
 def unzip_verify(zpath):
-    if os.path.isdir(UNZIP) and os.listdir(UNZIP):
-        raise SystemExit(f"{UNZIP} not empty; remove it first")
+    import shutil
+    if os.path.isdir(UNZIP):
+        shutil.rmtree(UNZIP)  # always start from a fresh, empty directory
     os.makedirs(UNZIP, exist_ok=True)
     with zipfile.ZipFile(zpath) as z:
         for info in z.infolist():
@@ -120,33 +121,37 @@ def rows_from(path):
 
 
 def load_label_times(source_file=None):
-    """Find the edit table (a file with a label column and a time column)."""
-    cands = []
-    for d, _, fs in os.walk(UNZIP):
-        for f in fs:
-            if f.lower().endswith((".csv", ".tsv", ".jsonl", ".ndjson", ".json")):
-                cands.append(os.path.join(d, f))
-    if source_file:
-        cands = [c for c in cands if c.endswith(source_file)]
-    for path in sorted(cands):
-        it = rows_from(path)
-        first = next(it, None)
-        if not first:
+    """collusion.wiki export: per-label edit times from revisions.jsonl (fields `label`,
+    `time` only). Unlabelled revisions and the export's flagged human handles are excluded."""
+    rev = os.path.join(UNZIP, "revisions.jsonl")
+    lab = os.path.join(UNZIP, "labels.jsonl")
+    human = set()
+    for line in open(lab, encoding="utf-8"):
+        o = json.loads(line)
+        if o.get("is_human_handle"):
+            human.add(o.get("label"))
+    lt, n_unl, n_hum, n_bad, n_rows = {}, 0, 0, 0, 0
+    grades = {}
+    for line in open(rev, encoding="utf-8"):
+        o = json.loads(line)
+        n_rows += 1
+        lbl = o.get("label")
+        if lbl in (None, ""):
+            n_unl += 1
             continue
-        lk, tk = pick(first.keys(), LABEL_KEYS), pick(first.keys(), TIME_KEYS)
-        if lk is None or tk is None:
+        if lbl in human:
+            n_hum += 1
             continue
-        lt = {}
-        n_bad = 0
-        for r in [first, *it]:
-            t = parse_time(r.get(tk))
-            if t is None:
-                n_bad += 1
-                continue
-            lt.setdefault(str(r.get(lk)), []).append(t)
-        return lt, dict(file=os.path.relpath(path, UNZIP), label_col=lk, time_col=tk,
-                        unparsable_times=n_bad)
-    raise SystemExit("no table with label and time columns found; adapt LABEL_KEYS/TIME_KEYS")
+        t = parse_time(o.get("time"))
+        if t is None:
+            n_bad += 1
+            continue
+        grades[o.get("time_grade")] = grades.get(o.get("time_grade"), 0) + 1
+        lt.setdefault(str(lbl), []).append(t)
+    return lt, dict(file="revisions.jsonl", label_col="label", time_col="time",
+                    n_revision_rows=n_rows, n_unlabelled_rows=n_unl,
+                    n_human_handle_rows=n_hum, n_human_handles=len(human),
+                    unparsable_times=n_bad, time_grades_used=grades)
 
 
 def ecdf(x, grid):

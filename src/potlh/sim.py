@@ -39,7 +39,7 @@ class Params:
     s_op: float = 1.0
     burst_extra_mean: float = 2.0
     # machine
-    mach_med: float = 4.0
+    mach_med: float = 2.0
     mach_s: float = 0.5
     # environment
     inbound_rate: float = 1 / 300

@@ -5,3 +5,4 @@ data/wiki_unzipped/
 .env
 dist/
 results/smoke_*/
+data/calibration.pkl
