@@ -4,3 +4,4 @@ data/raw/
 data/wiki_unzipped/
 .env
 dist/
+results/smoke_*/
