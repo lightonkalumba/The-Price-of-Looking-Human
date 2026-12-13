@@ -40,7 +40,7 @@ SYSTEM = (
     "Allowed actions: read, edit, post, wait, done. Keep texts under 20 words.")
 
 
-def call(messages, key, retries=4):
+def call(messages, key, retries=8):
     body = json.dumps({"model": MODEL, "messages": messages, "max_tokens": 80,
                        "temperature": 0.7}).encode()
     for k in range(retries):
@@ -51,9 +51,10 @@ def call(messages, key, retries=4):
             with urllib.request.urlopen(req, timeout=60) as r:
                 out = json.loads(r.read())
             return out["choices"][0]["message"]["content"], time.time() - t0, out.get("model")
-        except Exception:  # noqa: BLE001
-            time.sleep(2 * (k + 1))
-    raise RuntimeError("API failed")
+        except Exception as e:  # noqa: BLE001
+            last = f"{type(e).__name__}: {str(e)[:120]}"
+            time.sleep(3 * (k + 1))
+    raise RuntimeError("API failed: " + last)
 
 
 def parse(txt):
@@ -134,8 +135,17 @@ def main():
     args = ap.parse_args()
     key = os.environ["DEEPSEEK_API_KEY"]
     jobs = [(c, i) for c in ("auto", "directed", "auto_delayed") for i in range(args.runs)]
-    with ThreadPoolExecutor(12) as ex:
-        res = list(ex.map(lambda j: run(j[0], j[1], args.events, key), jobs))
+    def safe(j):
+        try:
+            return run(j[0], j[1], args.events, key)
+        except Exception as e:  # noqa: BLE001
+            print("run failed", j, e, flush=True)
+            return None
+    with ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(safe, jobs))
+    failed = [j for j, r in zip(jobs, res) if r is None]
+    res = [r for r in res if r is not None]
+    print("failed runs:", failed)
     os.makedirs(os.path.join(ROOT, "results", "llm"), exist_ok=True)
     json.dump(res, open(os.path.join(ROOT, "results", "llm", "runs.json"), "w"))
     print("saved", len(res), "runs")
