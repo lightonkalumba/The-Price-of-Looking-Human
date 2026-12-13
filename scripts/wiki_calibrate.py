@@ -184,7 +184,12 @@ def main():
     per = wiki.periodicity_real(seqs, resolution=res or None)
     # Figure 3 inputs: pooled gap CDFs, per-actor CV
     grid = np.logspace(-1, 6, 200)
-    gap_cdf = {"real wiki (labels ≥10 edits)": dict(x=grid.tolist(), y=ecdf(pooled, grid))}
+    gap_cdf = {"real wiki, pooled gaps": dict(x=grid.tolist(), y=ecdf(pooled, grid)),
+               "real wiki (labels ≥10 edits)": dict(
+                   x=grid.tolist(),
+                   y=np.mean([ecdf(g, grid) for g in seqs], axis=0).tolist())}
+    S["share_gaps_lt10s_account_weighted"] = float(np.mean([np.mean(g < 10) for g in seqs]))
+    S["median_of_account_median_gaps"] = float(np.median([np.median(g) for g in seqs]))
     cvs = {"real wiki (labels ≥10 edits)": [float(g.std() / g.mean()) for g in seqs
                                             if g.mean() > 0]}
     p = Params(tick_P=tick_P)

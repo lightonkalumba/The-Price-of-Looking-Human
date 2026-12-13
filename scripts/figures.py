@@ -17,7 +17,7 @@ os.makedirs(FIG, exist_ok=True)
 
 COL = {"F1": "#257de0", "F2": "#f47230", "F3": "#00b894", "Stack": "#6a4ce2",
        "Stack-noinbound": "#ee7fac", "F3probe": "#f2a600", "Stack+probe": "#008a17"}
-LAB = {"F1": "F1 timing marginals", "F2": "F2 periodicity", "F3": "F3 causal response",
+LAB = {"F1": "F1 timing marginals", "F2": "F2 periodicity/regularity", "F3": "F3 causal response",
        "Stack": "Stack (inbound visible)", "Stack-noinbound": "Stack (no inbound)",
        "F3probe": "F3 active probe", "Stack+probe": "Stack + probe"}
 TXT = "#191919"
@@ -35,7 +35,7 @@ def load(tag):
 
 def fig1(R, Rp=None):
     fams = ["F1", "F2", "F3", "Stack-noinbound", "Stack"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), sharey=True)
     for ax, trn, title in zip(axes, ("naive", "adv"),
                               ("(a) classifier trained on non-evasive agents",
                                "(b) adversarially trained classifier")):
@@ -56,10 +56,11 @@ def fig1(R, Rp=None):
         ax.set_xticklabels(["1", "1.5", "2", "3", "5", "10"])
         ax.set_xlabel("evasion budget: allowed slowdown (×, log scale)")
         ax.set_title(title, fontsize=9, color=TXT)
-        ax.set_ylim(0.4, 1.02)
+        ax.set_ylim(0.3, 1.02)
     axes[0].set_ylabel("AUC, autonomous vs rest\n(best evasion within budget)")
-    axes[1].legend(loc="lower left", fontsize=7)
-    fig.tight_layout()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(os.path.join(FIG, "fig1_evasion_cost.png"), dpi=200)
     plt.close(fig)
 
@@ -98,6 +99,7 @@ def fig3(W):
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6))
     ax = axes[0]
     for name, col, ls in (("real wiki (labels ≥10 edits)", TXT, "-"),
+                          ("real wiki, pooled gaps", "#9c9c9c", "-"),
                           ("sim H (assumed)", COL["F1"], "-"),
                           ("sim D (assumed)", COL["F2"], "-"),
                           ("sim U scheduled tick", COL["F3"], "--"),
@@ -105,21 +107,23 @@ def fig3(W):
         q = W["gap_cdf"].get(name)
         if q is None:
             continue
-        ax.plot(q["x"], q["y"], color=col, ls=ls, lw=1.6, label=name)
+        lab = {"real wiki (labels ≥10 edits)": "real, each account equal",
+               "real wiki, pooled gaps": "real, all gaps pooled"}.get(name, name)
+        ax.plot(q["x"], q["y"], color=col, ls=ls, lw=1.6, label=lab)
     ax.set_xscale("log")
     ax.set_xlabel("gap between actions (s)")
     ax.set_ylabel("cumulative share")
     ax.set_title("(a) gap distribution", fontsize=9)
-    ax.legend(fontsize=6, loc="upper left")
+    ax.legend(fontsize=5.5, loc="lower right")
     ax = axes[1]
     bins = np.linspace(0, 6, 25)
     for name, col in (("real wiki (labels ≥10 edits)", TXT), ("sim H (assumed)", COL["F1"]),
-                      ("sim U scheduled tick", COL["F3"])):
+                      ("sim U scheduled tick", COL["F3"]), ("sim U empirical gaps", COL["Stack"])):
         v = W["cv"].get(name)
         if v is None:
             continue
         ax.hist(np.clip(v, 0, 6), bins=bins, density=True, histtype="step", color=col, lw=1.6,
-                label=name)
+                label=name, ls=":" if "empirical" in name else "-")
     ax.set_xlabel("coefficient of variation of gaps (per actor)")
     ax.set_ylabel("density")
     ax.set_title("(b) regularity per actor", fontsize=9)
