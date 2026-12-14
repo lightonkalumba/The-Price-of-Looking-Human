@@ -6,3 +6,4 @@ data/wiki_unzipped/
 dist/
 results/smoke_*/
 data/calibration.pkl
+deliverables/

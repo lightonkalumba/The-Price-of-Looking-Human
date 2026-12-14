@@ -7,9 +7,9 @@ SENS = mach_med=4 m_H=20 m_H=180 s_H=1.0 s_H=2.0 m_op=15 m_op=240 \
        m_H=20,s_H=1.0 m_H=20,s_H=2.0 m_H=180,s_H=1.0 m_H=180,s_H=2.0
 export PYTHONWARNINGS=ignore
 
-.PHONY: all wiki sim sensitivity llm dataset figures hypotheses report check clean export
+.PHONY: all wiki sim posthoc sensitivity llm dataset figures hypotheses report check clean export
 
-all: wiki sim sensitivity dataset figures hypotheses check
+all: wiki sim posthoc sensitivity dataset figures hypotheses report check
 
 wiki: data/calibration.pkl
 $(WIKI_ZIP):
@@ -41,6 +41,13 @@ figures:
 hypotheses:
 	$(PY) scripts/hypotheses.py
 
+posthoc:
+	$(PY) scripts/posthoc.py
+
+report:  # needs pandoc and LibreOffice for the PDF
+	$(PY) scripts/build_report.py
+	$(PY) scripts/render_report.py
+
 check:
 	$(PY) scripts/check_numbers.py
 
@@ -48,4 +55,4 @@ export:  # shareable folder without private/ and raw data
 	$(PY) scripts/make_export.py
 
 clean:
-	rm -rf results/* figures/* data/calibration.pkl data/simulated_traces.jsonl
+	rm -rf results/* figures/* data/calibration.pkl data/simulated_traces.jsonl.gz

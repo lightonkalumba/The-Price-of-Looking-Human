@@ -6,6 +6,7 @@ non-evasive training set) gives the actor's true class probability >= 0.9, tried
 family; `sensor` names the family (and so the log source) that gets there first.
 """
 import datetime as dt
+import gzip
 import json
 import os
 import sys
@@ -38,10 +39,10 @@ def main():
     tr = ev.generate(ev.TRAIN_SEEDS, n_list=ev.N_LIST, params=params)
     models = {(f, n): ev.fit(tr["X"][n], tr["y"], f, "gb")
               for f in SENSOR for n in ev.N_LIST}
-    out_path = os.path.join(ROOT, "data", "simulated_traces.jsonl")
+    out_path = os.path.join(ROOT, "data", "simulated_traces.jsonl.gz")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     n_rec = 0
-    with open(out_path, "w") as fh:
+    with gzip.open(out_path, "wt", compresslevel=6) as fh:
         for seed in EXPORT_SEEDS:
             for cls in CLASSES:
                 for lam_name, lam in (LAMS.items() if cls == "U" else [("none", LAMS["none"])]):

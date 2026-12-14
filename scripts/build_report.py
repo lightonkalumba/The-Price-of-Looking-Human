@@ -52,6 +52,8 @@ def main():
     v["wiki_q05"], v["wiki_q25"], v["wiki_q50"] = (f"{q[k]:.0f}" for k in ("0.05", "0.25", "0.5"))
     v["wiki_q75"], v["wiki_q95"] = f"{q['0.75']:,.0f}", f"{q['0.95']:,.0f}"
     v["wiki_lt10"] = pct(S["share_gaps_lt10s"])
+    v["wiki_lt10_acc"] = pct(S["share_gaps_lt10s_account_weighted"])
+    v["wiki_medmed"] = f"{S['median_of_account_median_gaps']:.0f}"
     v["wiki_cv"] = f2(S["median_cv"])
     v["wiki_near"] = pct(S["share_within10pct_of_own_median"])
     m = W["meta"]
@@ -164,6 +166,20 @@ def main():
         v["sens_f3"] = rng("F3|gb|naive")
         v["sens_stack"] = rng("Stack|gb|naive")
         v["sens_stack_adv"] = rng("Stack|gb|adv")
+        nice = {"default": "default", "mach_med-4": "4 s machine step",
+                "m_H-20": "human median 20 s", "m_H-180": "human median 180 s",
+                "s_H-1.0": "human spread 1.0", "s_H-2.0": "human spread 2.0",
+                "m_op-15": "operator delay 15 s", "m_op-240": "operator delay 240 s",
+                "m_H-20_s_H-1.0": "human 20 s / spread 1.0",
+                "m_H-20_s_H-2.0": "human 20 s / spread 2.0",
+                "m_H-180_s_H-1.0": "human 180 s / spread 1.0",
+                "m_H-180_s_H-2.0": "human 180 s / spread 2.0"}
+        resist = [(nice.get(k, k), s["E1"]["curves"]["Stack|gb|naive"][-1][0])
+                  for k, s in sens.items() if s["E1"]["c_star"].get("Stack|gb|naive") is None]
+        v["sens_resist"] = "; ".join(f"{n} (AUC {a:.2f})" for n, a in resist)
+        v["n_resist"] = str(len(resist))
+        v["sens_resist_lo"] = f"{min(a for _, a in resist):.2f}"
+        v["sens_resist_hi"] = f"{max(a for _, a in resist):.2f}"
         c1 = [s["E1"]["cost"][-1] for s in sens.values()]
         v["sens_cost1"] = f"{min(c1):.2f}–{max(c1):.2f}×"
     # posthoc

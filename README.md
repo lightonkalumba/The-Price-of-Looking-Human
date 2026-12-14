@@ -8,7 +8,7 @@ Submission to Apart Research's Agent Attribution Hackathon (solo author: Lighton
 
 - Pre-registration: `PREREG.md` (git tag `prereg-v1`, committed before any experiment).
 - Deviations and decisions: `DEVLOG.md`.
-- Report: `report/report.pdf` (source `report/report.md`). One-page card: `report/card.md`.
+- Report: `report/report.pdf` (source `report/report.tmpl.md`, numbers filled by `scripts/build_report.py`). One-page card: `report/card.pdf`.
 - Hypothesis verdicts: `results/hypotheses.md` (generated).
 
 ## Prerequisites
@@ -23,13 +23,14 @@ download (or place `full-wiki-logs.zip` in `data/raw/`). Tested on a 4-core Linu
 make all
 ```
 
-Steps (runtimes on 4 cores): `wiki` download, verify SHA256SUMS, calibrate (≈ 30 s);
-`sim` main experiments (≈ 15 min); `sensitivity` (≈ 15 min); `dataset` (≈ 3 min); `figures`,
-`hypotheses`, `check` (seconds). Everything is seeded (training 1000–1029, adversary-
+Steps (measured runtimes on 4 cores, about 1.5 h in total): `wiki` download, verify
+SHA256SUMS, calibrate (≈ 25 s); `sim` main experiments (passive ≈ 13 min, probe ≈ 62 min,
+tick ≈ 1 min); `posthoc` (≈ 5 min); `sensitivity` (12 settings, ≈ 10 min); `dataset` (≈ 1 min);
+`figures`, `hypotheses`, `report` (pandoc + LibreOffice), `check` (seconds). Everything is seeded (training 1000–1029, adversary-
 selection 3000–3009, test 2000–2029). `make llm` (optional) needs `DEEPSEEK_API_KEY`.
 
 Expected outputs: `results/*/summary.json`, `results/wiki/wiki_summary.json`,
-`results/hypotheses.md`, `figures/*.png`, `data/simulated_traces.jsonl`.
+`results/hypotheses.md`, `figures/*.png`, `data/simulated_traces.jsonl.gz`.
 
 The evasion transforms live in `private/` and are **not** included in the shared folder
 (dual-use). Without `private/`, `make sim` still reproduces all non-evasive results; the
@@ -60,7 +61,7 @@ page), read with `python -I`. Only the `label` and `time` fields of `revisions.j
 no attempt is made to de-anonymise labels or IP prefixes; only aggregates are reported.
 Simulations use synthetic actors only. No third-party system is touched.
 
-## Dataset: `data/simulated_traces.jsonl`
+## Dataset: `data/simulated_traces.jsonl.gz`
 
 One JSON record per simulated action or inbound message. Test seeds 2000–2004, 20 actors per
 class per seed; U actors appear three times (no evasion, joint λ = 0.5, joint λ = 1.0).

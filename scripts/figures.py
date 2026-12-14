@@ -193,9 +193,9 @@ def figA2(S):
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(names, rotation=35, ha="right", fontsize=6.5)
     ax.set_ylabel("price of evasion c* (×)")
-    ax.legend(fontsize=6.5, ncol=3, loc="upper left")
+    ax.legend(fontsize=6.5, ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.32))
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "figA2_sensitivity.png"), dpi=200)
+    fig.savefig(os.path.join(FIG, "figA2_sensitivity.png"), dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
