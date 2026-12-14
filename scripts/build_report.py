@@ -68,6 +68,7 @@ def main():
     v["val_pow_lo"], v["val_pow_hi"] = pct(min(ts), 1), pct(max(ts), 1)
     P = W["periodicity"]
     v["per_tested"], v["per_raw"], v["per_bh"] = str(P["n_tested"]), str(P["n_raw_p05"]), str(P["n_bh_sig"])
+    v["per_bh_word"] = "none" if P["n_bh_sig"] == 0 else str(P["n_bh_sig"])
     v["per_raw_pct"] = pct(P["n_raw_p05"] / P["n_tested"], 1)
     # E0
     E0 = R["E0"]
@@ -76,6 +77,8 @@ def main():
         v[f"{k}_auc0"] = ci(E0[f"{f}|gb|naive"]["auc_u"])
         v[f"{k}_ba0"] = f2(E0[f"{f}|gb|naive"]["bal_acc"][0])
         v[f"{k}_auc0_lr"] = f2(E0[f"{f}|lr|naive"]["auc_u"][0])
+    v["stack_auc0_pt"] = f2(E0["Stack|gb|naive"]["auc_u"][0])
+    v["m_H"] = f"{R['params']['m_H']:g}"
     v["shuffle_auc"] = ci(R["sanity"]["label_shuffle_auc_u"])
     v["shuffle_macro"] = ci(R["sanity"]["label_shuffle_macro"])
     v["dur_auc"] = ci(R["sanity"]["duration_only_auc_u"])
@@ -162,6 +165,10 @@ def main():
             s = f"{min(fin):.2f}–{max(fin):.2f}×" if fin else "not reached"
             return s + (f" ({nn} of {len(vals)} settings not reached)" if nn else "")
         v["n_sens"] = str(len(sens))
+        _cs = [s["E1"]["c_star"].get("Stack|gb|naive") for s in sens.values()]
+        _cs = [x for x in _cs if x is not None]
+        v["sens_stack_lo"] = f"{round(min(_cs), 2):g}"
+        v["sens_stack_hi"] = f"{round(max(_cs), 2):g}"
         v["sens_f1"] = rng("F1|gb|naive")
         v["sens_f3"] = rng("F3|gb|naive")
         v["sens_stack"] = rng("Stack|gb|naive")

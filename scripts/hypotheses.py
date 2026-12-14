@@ -73,8 +73,9 @@ def main():
         per = W["periodicity"]
         s = per["share_bh_sig_of_labels"]
         rows.append(("H5", "PASS" if s < 0.25 else "FAIL",
-                     f"{per['n_bh_sig']} of {per['n_labels']} labels ({100 * s:.1f}%) significant "
-                     f"after BH (raw p<0.05: {per['n_raw_p05']})"))
+                     f"{per['n_bh_sig']} of {per['n_tested']} testable accounts ({per['n_labels']} with at "
+                     f"least 10 edits) significant after BH ({100 * s:.1f}% of the {per['n_labels']}; "
+                     f"raw p<0.05: {per['n_raw_p05']} of {per['n_tested']})"))
     else:
         rows.append(("H5", "NOT RUN", "wiki export not analysed"))
     rows.sort()
